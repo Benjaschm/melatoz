@@ -581,6 +581,9 @@
     <main class="admin-main">
       <div class="admin-toolbar">
         <h2>Productos (<span id="product-count">0</span>)</h2>
+        <select id="admin-cat-filter" title="Filtrar por categoría" style="padding:8px 12px;border-radius:10px;border:1.5px solid #D8DEF0;background:#fff;font-family:inherit;font-size:.85rem;font-weight:600;color:#33415C;cursor:pointer">
+          <option value="">Todas las categorías</option>
+        </select>
         <button class="btn-add" id="btn-add-product">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Agregar producto
@@ -616,13 +619,13 @@
           </div>
 
           <div class="form-field">
-            <label for="f-cantidad">Cantidad (gomitas)</label>
+            <label for="f-cantidad">Cantidad (unidades)</label>
             <input type="number" id="f-cantidad" placeholder="90" min="1" />
           </div>
 
           <div class="form-field">
-            <label for="f-sabor">Sabor</label>
-            <input type="text" id="f-sabor" placeholder="Frutilla" />
+            <label for="f-sabor">Sabor / variante</label>
+            <input type="text" id="f-sabor" placeholder="Frutilla, Vainilla…" />
           </div>
 
           <div class="form-field">
@@ -643,21 +646,37 @@
 
           <div class="form-field">
             <label for="f-categoria">Categoría</label>
-            <select id="f-categoria">
-              <option value="adultos">Adultos</option>
+            <input type="text" id="f-categoria" list="cat-options" placeholder="salud-descanso" />
+            <datalist id="cat-options">
+              <option value="salud-descanso">Salud y descanso</option>
+              <option value="suplementos">Suplementos</option>
+              <option value="belleza">Belleza y cuidado</option>
+              <option value="snacks">Snacks y dulces</option>
               <option value="kids">Kids</option>
-            </select>
+              <option value="novedades">Novedades</option>
+            </datalist>
+            <span class="hint">Elige una o escribe una nueva (minúsculas, con guiones). Para que aparezca con nombre e ícono en la tienda, agrégala también en CATEGORIES de products.js.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="f-origen">Origen</label>
+            <input type="text" id="f-origen" placeholder="Estados Unidos" />
           </div>
 
           <div class="form-field full">
             <label for="f-descripcion">Descripción corta *</label>
-            <textarea id="f-descripcion" placeholder="Ej: Para adultos. 45 porciones, sabor frutilla…" required></textarea>
+            <textarea id="f-descripcion" placeholder="Ej: Producto original traído desde USA…" required></textarea>
           </div>
 
           <div class="form-field full">
-            <label for="f-imagen">Ruta de imagen principal</label>
-            <input type="text" id="f-imagen" placeholder="assets/images/natrol-10mg-90.jpg" />
-            <span class="hint">Pon la imagen en assets/images/ y escribe aquí su nombre.</span>
+            <label for="f-imagen">Imagen principal (ruta local o URL)</label>
+            <input type="text" id="f-imagen" placeholder="assets/products/mi-producto.png  ó  https://…" />
+            <span class="hint">Recomendado: guarda la imagen en assets/products/ (usa: node save-image.mjs &lt;url&gt; &lt;nombre&gt;). Una URL externa también funciona, pero puede romperse si el sitio de origen la quita.</span>
+          </div>
+
+          <div class="form-field full">
+            <label for="f-link-referencia">Link de referencia (opcional)</label>
+            <input type="url" id="f-link-referencia" placeholder="https://tienda-usa.com/producto (de dónde salió la imagen o el producto)" />
           </div>
 
           <div class="form-checkboxes">

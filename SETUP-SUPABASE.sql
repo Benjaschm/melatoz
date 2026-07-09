@@ -113,3 +113,41 @@ ALTER TABLE public.products
 
 -- Asignar orden inicial basado en el id existente
 UPDATE public.products SET orden = id WHERE orden IS NULL;
+
+-- ============================================================
+-- MIGRACIÓN REBRAND: tienda de productos importados (2026-06)
+-- Ejecuta este bloque completo en Supabase → SQL Editor.
+-- Es seguro correrlo más de una vez (IF NOT EXISTS).
+-- ============================================================
+
+-- 1. Campos nuevos del modelo de producto
+ALTER TABLE public.products
+  ADD COLUMN IF NOT EXISTS origen          TEXT DEFAULT 'Estados Unidos',
+  ADD COLUMN IF NOT EXISTS link_referencia TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS subcategoria    TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS notas_admin     TEXT DEFAULT NULL;
+
+-- 2. Migrar categorías antiguas a los nuevos slugs
+--    (el frontend también tolera 'adultos' mientras tanto)
+UPDATE public.products SET categoria = 'salud-descanso' WHERE categoria = 'adultos';
+
+-- 3. Rellenar origen en productos existentes
+UPDATE public.products SET origen = 'Estados Unidos' WHERE origen IS NULL;
+
+-- ============================================================
+-- OPCIONAL: productos placeholder para probar categorías.
+-- Descomenta (quita los "-- ") si quieres insertarlos.
+-- Puedes editarlos o borrarlos después desde el admin.
+-- ============================================================
+-- INSERT INTO public.products
+--   (nombre, marca, cantidad, descripcion, precio, stock, stock_cantidad, disponible, etiqueta, categoria, origen, orden)
+-- VALUES
+--   ('Sérum facial importado (placeholder)', 'Marca USA', 1,
+--    'Producto de ejemplo para la categoría Belleza. Edítalo con un producto real.',
+--    24990, true, 5, true, 'Nuevo', 'belleza', 'Estados Unidos', 10),
+--   ('Snack americano (placeholder)', 'Marca USA', 1,
+--    'Producto de ejemplo para la categoría Snacks. Edítalo con un producto real.',
+--    6990, true, null, true, 'Nuevo', 'snacks', 'Estados Unidos', 11),
+--   ('Multivitamínico wellness (placeholder)', 'Marca USA', 60,
+--    'Producto de ejemplo para la categoría Suplementos. Edítalo con un producto real.',
+--    18990, true, 3, true, 'Stock limitado', 'suplementos', 'Estados Unidos', 12);

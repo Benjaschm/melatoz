@@ -15,6 +15,14 @@
     return '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
+  // Specs cortas del producto: "10mg · 90 uds", "90 uds" o "" si no aplica
+  function specsLabel(p) {
+    const parts = [];
+    if (p.dosis) parts.push(p.dosis);
+    if (p.cantidad && p.cantidad > 1) parts.push(`${p.cantidad} uds`);
+    return parts.join(' · ');
+  }
+
   // ── Promo helpers ──────────────────────────────────────────
   function isPromoActive(p) {
     if (!p.promo_activa) return false;
@@ -74,13 +82,13 @@
     article.dataset.category = product.categoria;
 
     const consultMsg = encodeURIComponent(
-      `Hola! 👋 Vi en Melatoz que *${product.nombre} ${product.dosis}, ${product.cantidad} gomitas* aparece sin stock.\n¿Tienen disponibilidad próximamente?`
+      `Hola! 👋 Vi en Melatoz que *${product.nombre}* aparece sin stock.\n¿Tienen disponibilidad próximamente?`
     );
 
     const imgHtml = product.imagen
       ? `<img
            src="${product.imagen}"
-           alt="${product.nombre} ${product.dosis} ${product.cantidad} gomitas — Melatoz"
+           alt="${product.nombre} — Melatoz"
            class="product-img"
            loading="lazy"
            onerror="this.style.display='none';this.parentElement.classList.add('no-img-product')"
@@ -135,7 +143,7 @@
       <div class="product-body">
         <div class="product-meta">
           <span class="product-brand">${product.marca}</span>
-          <span class="product-specs">${product.dosis} · ${product.cantidad} gomitas</span>
+          ${specsLabel(product) ? `<span class="product-specs">${specsLabel(product)}</span>` : ''}
         </div>
         <h3 class="product-name">${product.nombre}</h3>
         <div class="product-desc-wrap">
@@ -155,11 +163,41 @@
   // ── Products: showcase (desktop) + carrusel (mobile) ───────
   let activeFilter    = 'todos';
   let activeProductId = null;
+  let searchTerm      = '';
+
+  // Slugs antiguos → categorías nuevas (mientras la BD no se migre)
+  const CATEGORY_ALIASES = { adultos: 'salud-descanso' };
+
+  function normalizeCategories() {
+    _products.forEach(p => {
+      if (CATEGORY_ALIASES[p.categoria]) p.categoria = CATEGORY_ALIASES[p.categoria];
+    });
+  }
+
+  function categoryLabel(slug) {
+    const cat = (typeof CATEGORIES !== 'undefined') ? CATEGORIES.find(c => c.id === slug) : null;
+    if (cat) return cat.nombre;
+    return slug ? slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ') : 'Otros';
+  }
+
+  function categoryIcon(slug) {
+    const cat = (typeof CATEGORIES !== 'undefined') ? CATEGORIES.find(c => c.id === slug) : null;
+    return cat ? cat.icono : '🛍️';
+  }
+
+  function matchesSearch(p) {
+    if (!searchTerm) return true;
+    const q = searchTerm.toLowerCase();
+    return [p.nombre, p.marca, p.descripcion, p.sabor, categoryLabel(p.categoria)]
+      .some(f => f && f.toLowerCase().includes(q));
+  }
 
   function visibleProducts(filter) {
     const list = _products.filter(p => {
       if (!p.disponible) return false;
-      if (filter === 'todos') return true;
+      if (!matchesSearch(p)) return false;
+      if (filter === 'todos')   return true;
+      if (filter === 'ofertas') return isPromoActive(p);
       return p.categoria === filter;
     });
     list.sort((a, b) => {
@@ -202,7 +240,7 @@
     const stockText   = outOfStock ? '✕ Sin stock' : (qty !== null && qty > 0 ? `⚡ Quedan ${qty}` : '✓ Disponible');
 
     const consultMsg = encodeURIComponent(
-      `Hola! 👋 Vi en Melatoz que *${p.nombre} ${p.dosis}, ${p.cantidad} gomitas* aparece sin stock.\n¿Tienen disponibilidad próximamente?`
+      `Hola! 👋 Vi en Melatoz que *${p.nombre}* aparece sin stock.\n¿Tienen disponibilidad próximamente?`
     );
 
     const priceHtml = promoOn
@@ -240,8 +278,8 @@
                    ${t.imagen ? `<img src="${t.imagen}" alt="" loading="lazy">` : ''}
                  </span>
                  <span class="pshow-thumb-txt">
-                   <strong>${t.cantidad} gomitas</strong>
-                   <span>${t.dosis} · ${formatPrice(tProm ? t.precio_oferta : t.precio)}${tProm ? ` <em class="pshow-thumb-pct">-${discountPct(t)}%</em>` : ''}</span>
+                   <strong>${specsLabel(t) || t.nombre}</strong>
+                   <span>${formatPrice(tProm ? t.precio_oferta : t.precio)}${tProm ? ` <em class="pshow-thumb-pct">-${discountPct(t)}%</em>` : ''}</span>
                  </span>
                </button>`;
            }).join('')}
@@ -255,7 +293,7 @@
         <div class="pshow-glow" aria-hidden="true"></div>
         ${p.imagen
           ? `<img src="${p.imagen}"
-                  alt="${p.nombre} ${p.dosis} ${p.cantidad} gomitas — Melatoz"
+                  alt="${p.nombre} — Melatoz"
                   class="pshow-img">`
           : `<div class="product-img-placeholder"><span>Imagen del producto</span></div>`}
         ${badgeText ? `<span class="product-badge ${badgeClass}">${badgeText}</span>` : ''}
@@ -266,7 +304,8 @@
         <div class="pshow-detail">
           <div class="product-meta">
             <span class="product-brand">${p.marca}</span>
-            <span class="product-specs">${p.dosis} · ${p.cantidad} gomitas</span>
+            ${specsLabel(p) ? `<span class="product-specs">${specsLabel(p)}</span>` : ''}
+            ${p.origen ? `<span class="product-origin">📦 ${p.origen}</span>` : ''}
           </div>
           <h3 class="pshow-name">${p.nombre}</h3>
           <div class="pshow-desc-wrap">
@@ -362,7 +401,9 @@
     grid.innerHTML = '';
 
     if (visible.length === 0) {
-      grid.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:40px">No hay productos en esta categoría por ahora.</p>`;
+      grid.innerHTML = searchTerm
+        ? `<p style="text-align:center;color:var(--text-muted);padding:40px">No encontramos productos para "<strong>${searchTerm.replace(/</g, '&lt;')}</strong>". Prueba otra búsqueda o <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" rel="noopener noreferrer" style="color:var(--purple-500);font-weight:700">pídelo por WhatsApp</a>.</p>`
+        : `<p style="text-align:center;color:var(--text-muted);padding:40px">No hay productos en esta categoría por ahora.</p>`;
       return;
     }
 
@@ -510,7 +551,7 @@
     const maxQty  = (typeof product.stock_cantidad === 'number') ? product.stock_cantidad : null;
     const atMax   = maxQty !== null && inCart && inCart.qty >= maxQty;
     const consultMsg = encodeURIComponent(
-      `Hola! 👋 Vi en Melatoz que *${product.nombre} ${product.dosis}, ${product.cantidad} gomitas* aparece sin stock.\n¿Tienen disponibilidad próximamente?`
+      `Hola! 👋 Vi en Melatoz que *${product.nombre}* aparece sin stock.\n¿Tienen disponibilidad próximamente?`
     );
 
     const waSVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>`;
@@ -534,7 +575,8 @@
       </div>
       <div class="pdm-meta">
         <span class="product-brand">${product.marca}</span>
-        <span class="product-specs">${product.dosis} · ${product.cantidad} gomitas</span>
+        ${specsLabel(product) ? `<span class="product-specs">${specsLabel(product)}</span>` : ''}
+        ${product.origen ? `<span class="product-origin">📦 ${product.origen}</span>` : ''}
       </div>
       <h2 class="pdm-name" id="pdm-modal-name">${product.nombre}</h2>
       <p class="pdm-desc">${product.descripcion || ''}</p>
@@ -629,7 +671,7 @@
         }
         <div class="cart-item-details">
           <p class="cart-item-name">${p.nombre}</p>
-          <p class="cart-item-sub">${p.dosis} · ${p.cantidad} gomitas</p>
+          <p class="cart-item-sub">${specsLabel(p) || p.marca || ''}</p>
           <div class="cart-item-controls">
             <div class="qty-controls">
               <button class="btn-qty" data-action="dec" data-id="${p.id}" aria-label="Disminuir cantidad">−</button>
@@ -663,10 +705,14 @@
   }
 
   // ── WhatsApp ───────────────────────────────────────────────
+  function productSpecs(p) {
+    return [p.dosis, p.cantidad ? `${p.cantidad} un.` : ''].filter(Boolean).join(', ');
+  }
+
   function generateWhatsAppMessage() {
     if (cart.length === 0) {
       return encodeURIComponent(
-        'Hola! 👋 Quiero consultar por las melatoninas disponibles en *Melatoz*. ¿Me pueden dar más información?'
+        'Hola! 👋 Quiero consultar por los productos importados disponibles en *Melatoz*. ¿Me pueden dar más información?'
       );
     }
 
@@ -674,10 +720,12 @@
     cart.forEach(item => {
       const p = getProductById(item.id);
       if (!p) return;
+      const specs = productSpecs(p);
+      const det   = specs ? ` (${specs})` : '';
       if (isPromoActive(p)) {
-        msg += `• *${p.nombre}* ${p.dosis}, ${p.cantidad} gomitas × ${item.qty} — Promo: ${formatPrice(p.precio_oferta)} CLP (antes ${formatPrice(p.precio)})\n`;
+        msg += `• *${p.nombre}*${det} × ${item.qty} — Promo: ${formatPrice(p.precio_oferta)} CLP (antes ${formatPrice(p.precio)})\n`;
       } else {
-        msg += `• *${p.nombre}* ${p.dosis}, ${p.cantidad} gomitas × ${item.qty} — ${formatPrice(p.precio)} CLP\n`;
+        msg += `• *${p.nombre}*${det} × ${item.qty} — ${formatPrice(p.precio)} CLP\n`;
       }
     });
 
@@ -750,18 +798,101 @@
     });
   }
 
-  // ── Filter tabs ────────────────────────────────────────────
-  function initFilterTabs() {
-    document.querySelectorAll('.filter-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.filter-tab').forEach(t => {
-          t.classList.remove('active');
-          t.setAttribute('aria-selected', 'false');
-        });
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
-        renderProducts(tab.dataset.filter);
+  // ── Filtros dinámicos (chips por categoría + ofertas) ──────
+  function storeCategories() {
+    // Categorías presentes en el catálogo, en el orden de CATEGORIES
+    const present = [...new Set(_products.filter(p => p.disponible).map(p => p.categoria).filter(Boolean))];
+    const ordered = (typeof CATEGORIES !== 'undefined')
+      ? CATEGORIES.map(c => c.id).filter(id => present.includes(id))
+      : [];
+    const extra = present.filter(id => !ordered.includes(id));
+    return [...ordered, ...extra];
+  }
+
+  function renderFilterChips() {
+    const wrap = document.getElementById('filter-chips');
+    if (!wrap) return;
+
+    const hasOfertas = _products.some(p => p.disponible && isPromoActive(p));
+    const chips = [
+      { id: 'todos', label: 'Todos' },
+      ...storeCategories().map(id => ({ id, label: categoryLabel(id) })),
+      ...(hasOfertas ? [{ id: 'ofertas', label: '🔥 Ofertas' }] : []),
+    ];
+
+    wrap.innerHTML = '';
+    chips.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'filter-tab' + (c.id === activeFilter ? ' active' : '');
+      btn.dataset.filter = c.id;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(c.id === activeFilter));
+      btn.textContent = c.label;
+      btn.addEventListener('click', () => setFilter(c.id));
+      wrap.appendChild(btn);
+    });
+  }
+
+  function setFilter(id) {
+    // Si el chip no existe (ej: "ofertas" sin promos activas), cae a "todos"
+    const exists = [...document.querySelectorAll('#filter-chips .filter-tab')]
+      .some(t => t.dataset.filter === id);
+    if (!exists) id = 'todos';
+    activeFilter = id;
+    document.querySelectorAll('#filter-chips .filter-tab').forEach(t => {
+      const on = t.dataset.filter === id;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    renderProducts(id);
+  }
+
+  function initSearch() {
+    const input = document.getElementById('product-search');
+    if (!input) return;
+    let deb = null;
+    input.addEventListener('input', () => {
+      clearTimeout(deb);
+      deb = setTimeout(() => {
+        searchTerm = input.value.trim();
+        renderProducts(activeFilter);
+      }, 180);
+    });
+  }
+
+  // Enlaces "Ofertas" del nav: activan el chip al navegar
+  function initFilterLinks() {
+    document.querySelectorAll('[data-goto-filter]').forEach(a => {
+      a.addEventListener('click', () => {
+        setFilter(a.dataset.gotoFilter);
       });
+    });
+  }
+
+  // ── Sección de categorías ──────────────────────────────────
+  function renderCategories() {
+    const grid = document.getElementById('cats-grid');
+    if (!grid) return;
+
+    const cats = storeCategories();
+    grid.innerHTML = '';
+
+    cats.forEach((id, i) => {
+      const count = _products.filter(p => p.disponible && p.categoria === id).length;
+      const card = document.createElement('button');
+      card.className = 'cat-card';
+      card.setAttribute('role', 'listitem');
+      card.style.transitionDelay = `${i * 0.05}s`;
+      card.innerHTML = `
+        <span class="cat-icon" aria-hidden="true">${categoryIcon(id)}</span>
+        <span class="cat-name">${categoryLabel(id)}</span>
+        <span class="cat-count">${count} producto${count === 1 ? '' : 's'}</span>
+      `;
+      card.addEventListener('click', () => {
+        setFilter(id);
+        document.getElementById('productos')?.scrollIntoView({ behavior: 'smooth' });
+      });
+      grid.appendChild(card);
     });
   }
 
@@ -901,15 +1032,19 @@
       _products = (typeof PRODUCTS !== 'undefined') ? [...PRODUCTS] : [];
     }
 
+    normalizeCategories();
     injectProductModal();
     generateStars();
+    renderFilterChips();
+    renderCategories();
     renderProducts();
     renderCartItems();
     updateCartBadge();
     updateWaFloat();
     fillDynamicContent();
     initFAQ();
-    initFilterTabs();
+    initSearch();
+    initFilterLinks();
     bindEvents();
     initSmoothScroll();
     initHeaderScroll();

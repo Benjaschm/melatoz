@@ -137,6 +137,11 @@ async function run() {
     await page.waitForTimeout(300);
 
     if (sectionArg === 'full') {
+      // Re-fuerza reveals: el catálogo se renderiza después del primer pase
+      await page.evaluate(() => {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+      });
+      await page.waitForTimeout(700);
       // Full-page screenshot
       const file = join(OUT, `full_${vp.name}.png`);
       await page.screenshot({ path: file, fullPage: true });

@@ -7,6 +7,7 @@
 let adminProducts    = [];
 let editingId        = null;
 let sortableInstance = null;
+let adminCatFilter   = '';   // '' = todas las categorías
 
 // ── Auth ───────────────────────────────────────────────────
 async function doLogin(email, pass) {
@@ -77,13 +78,28 @@ function formatAdminPrice(n) {
   return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
+// ── Category filter (toolbar) ──────────────────────────────
+function refreshCatFilter() {
+  const sel = document.getElementById('admin-cat-filter');
+  if (!sel) return;
+  const cats = [...new Set(adminProducts.map(p => p.categoria).filter(Boolean))].sort();
+  const current = adminCatFilter;
+  sel.innerHTML = '<option value="">Todas las categorías</option>' +
+    cats.map(c => `<option value="${c}"${c === current ? ' selected' : ''}>${c}</option>`).join('');
+}
+
 // ── Render product list ────────────────────────────────────
 function renderAdminProducts() {
   const list    = document.getElementById('admin-products-list');
   const countEl = document.getElementById('product-count');
   if (!list) return;
 
-  if (countEl) countEl.textContent = adminProducts.length;
+  refreshCatFilter();
+  const shown = adminCatFilter
+    ? adminProducts.filter(p => p.categoria === adminCatFilter)
+    : adminProducts;
+
+  if (countEl) countEl.textContent = shown.length;
 
   if (adminProducts.length === 0) {
     list.innerHTML = `
@@ -94,8 +110,13 @@ function renderAdminProducts() {
     return;
   }
 
+  if (shown.length === 0) {
+    list.innerHTML = `<div class="empty-state"><p>No hay productos en la categoría "${adminCatFilter}".</p></div>`;
+    return;
+  }
+
   list.innerHTML = '';
-  adminProducts.forEach((p, i) => {
+  shown.forEach((p, i) => {
     const card = document.createElement('div');
     card.className = 'admin-product-card' + (!p.disponible ? ' inactive' : '');
     card.dataset.id = p.id;
@@ -242,7 +263,8 @@ async function saveStockQty(id, input) {
 function initSortable() {
   if (sortableInstance) { sortableInstance.destroy(); sortableInstance = null; }
   const list = document.getElementById('admin-products-list');
-  if (!list || adminProducts.length < 2 || typeof Sortable === 'undefined') return;
+  // Reordenar solo con la vista completa (con filtro activo el orden global sería ambiguo)
+  if (!list || adminProducts.length < 2 || adminCatFilter !== '' || typeof Sortable === 'undefined') return;
 
   sortableInstance = Sortable.create(list, {
     animation: 180,
@@ -342,9 +364,11 @@ function closeModal() {
 
 function clearForm() {
   ['f-nombre','f-marca','f-dosis','f-cantidad','f-sabor','f-precio','f-etiqueta','f-descripcion','f-imagen',
+   'f-origen','f-link-referencia',
    'f-stock-cantidad','f-precio-oferta','f-texto-promo','f-promo-inicio','f-promo-fin']
     .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-  document.getElementById('f-categoria').value     = 'adultos';
+  document.getElementById('f-categoria').value     = 'salud-descanso';
+  document.getElementById('f-origen').value        = 'Estados Unidos';
   document.getElementById('f-stock').checked       = true;
   document.getElementById('f-disponible').checked  = true;
   document.getElementById('f-destacado').checked   = false;
@@ -363,7 +387,9 @@ function fillForm(p) {
   set('f-etiqueta',    p.etiqueta);
   set('f-descripcion', p.descripcion);
   set('f-imagen',      p.imagen);
-  set('f-categoria',   p.categoria || 'adultos');
+  set('f-categoria',   p.categoria || 'salud-descanso');
+  set('f-origen',      p.origen ?? 'Estados Unidos');
+  set('f-link-referencia', p.link_referencia ?? '');
   document.getElementById('f-stock').checked       = !!p.stock;
   document.getElementById('f-disponible').checked  = !!p.disponible;
   document.getElementById('f-destacado').checked   = !!p.destacado;
@@ -392,7 +418,10 @@ function getFormData() {
     descripcion:   document.getElementById('f-descripcion').value.trim(),
     imagen:        document.getElementById('f-imagen').value.trim(),
     imagenes:      [document.getElementById('f-imagen').value.trim()].filter(Boolean),
-    categoria:     document.getElementById('f-categoria').value,
+    categoria:     (document.getElementById('f-categoria').value.trim() || 'salud-descanso')
+                     .toLowerCase().replace(/\s+/g, '-'),
+    origen:        document.getElementById('f-origen').value.trim() || 'Estados Unidos',
+    link_referencia: document.getElementById('f-link-referencia').value.trim() || null,
     stock:          document.getElementById('f-stock').checked,
     disponible:     document.getElementById('f-disponible').checked,
     destacado:      document.getElementById('f-destacado').checked,
@@ -442,24 +471,35 @@ async function handleFormSubmit(e) {
   const saveBtn = document.querySelector('#product-form .btn-save');
   if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Guardando…'; }
 
+  // Si la BD aún no tiene las columnas nuevas (origen, link_referencia),
+  // reintenta sin ellas y avisa que falta correr la migración SQL.
+  async function trySave(payload) {
+    return editingId !== null
+      ? await db.from('products').update(payload).eq('id', editingId)
+      : await db.from('products').insert(payload).select().single();
+  }
+
+  let result = await trySave(data);
+  let savedData = data;
+  if (result.error && /column|columna|schema/i.test(result.error.message)) {
+    const { origen, link_referencia, ...rest } = data;
+    result = await trySave(rest);
+    savedData = rest;
+    if (!result.error) showToast('⚠ Guardado sin origen/link. Corre la migración de SETUP-SUPABASE.sql');
+  }
+
+  if (result.error) {
+    showToast('Error: ' + result.error.message);
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Guardar producto'; }
+    return;
+  }
+
   if (editingId !== null) {
-    const { error } = await db.from('products').update(data).eq('id', editingId);
-    if (error) {
-      showToast('Error: ' + error.message);
-      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Guardar producto'; }
-      return;
-    }
     const idx = adminProducts.findIndex(p => p.id === editingId);
-    if (idx !== -1) adminProducts[idx] = { ...adminProducts[idx], ...data };
+    if (idx !== -1) adminProducts[idx] = { ...adminProducts[idx], ...savedData };
     showToast('✅ Producto actualizado');
   } else {
-    const { data: inserted, error } = await db.from('products').insert(data).select().single();
-    if (error) {
-      showToast('Error: ' + error.message);
-      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Guardar producto'; }
-      return;
-    }
-    adminProducts.unshift(inserted);
+    adminProducts.unshift(result.data);
     showToast('✅ Producto agregado');
   }
 
@@ -513,6 +553,12 @@ async function initAdmin() {
 
   // Add product
   document.getElementById('btn-add-product')?.addEventListener('click', openAddModal);
+
+  // Category filter
+  document.getElementById('admin-cat-filter')?.addEventListener('change', e => {
+    adminCatFilter = e.target.value;
+    renderAdminProducts();
+  });
 
   // Modal close
   document.getElementById('btn-modal-close')?.addEventListener('click', closeModal);
