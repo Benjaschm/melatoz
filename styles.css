@@ -613,7 +613,7 @@ p  { line-height: 1.7; }
 .hero-showcase {
   position: relative;
   width: 100%;
-  height: 300px;
+  height: 325px;
 }
 
 .hero-pod {
@@ -648,13 +648,13 @@ p  { line-height: 1.7; }
 }
 
 /* Posiciones mobile (composición compacta de 4 pods, slot e oculto) */
-.hero-pod--a { width: 92px;  left: 4%;   top: 6%;    transform: rotate(-6deg); }
+.hero-pod--a { width: 84px;  left: 5%;   top: 4%;    transform: rotate(-6deg); }
 .hero-pod--a img { animation-duration: 7.5s; animation-delay: -1s; }
 .hero-pod--b { width: 148px; right: 3%;  top: 0;     transform: rotate(4deg); }
 .hero-pod--b img { animation-duration: 6.8s; animation-delay: -3.2s; }
-.hero-pod--c { width: 100px; left: 30%;  bottom: 2%; transform: rotate(2deg); }
+.hero-pod--c { width: 100px; left: 28%;  bottom: 2%; transform: rotate(2deg); }
 .hero-pod--c img { animation-duration: 8.2s; animation-delay: -5.1s; }
-.hero-pod--d { width: 104px; right: 12%; bottom: 0;  transform: rotate(-3deg); }
+.hero-pod--d { width: 92px;  right: 7%;  bottom: 0;  transform: rotate(-3deg); }
 .hero-pod--d img { animation-duration: 7.2s; animation-delay: -2.4s; }
 .hero-pod--e { display: none; width: 96px; left: 0; top: 52%; transform: rotate(5deg); }
 .hero-pod--e img { animation-duration: 7.9s; animation-delay: -4.3s; }
@@ -2327,12 +2327,12 @@ p  { line-height: 1.7; }
 
   /* Hero visual — tablet */
   .hero-visual     { max-width: 440px; }
-  .hero-showcase   { height: 360px; }
+  .hero-showcase   { height: 400px; }
   .hero-image-glow { width: 300px; height: 300px; }
   .hero-pod--a { width: 110px; }
-  .hero-pod--b { width: 180px; }
+  .hero-pod--b { width: 180px; right: 10%; }
   .hero-pod--c { width: 120px; }
-  .hero-pod--d { width: 126px; }
+  .hero-pod--d { width: 112px; right: 3%; }
   /* Benefits tablet */
   .why-visual { height: 280px; }
 }
@@ -2372,15 +2372,15 @@ p  { line-height: 1.7; }
   .hero-actions   { justify-content: flex-start; }
   .hero-subtitle  { margin-left: 0; margin-right: 0; }
 
-  /* Hero visual — desktop: constelación completa (5 slots) */
+  /* Hero visual — desktop: pentágono de 5 productos con aire */
   .hero-visual     { max-width: 560px; }
   .hero-showcase   { height: 500px; }
   .hero-image-glow { width: 440px; height: 440px; }
-  .hero-pod--a { width: 158px; left: 5%;  top: 9%; }
-  .hero-pod--b { width: 250px; right: 2%; top: 0; }
-  .hero-pod--c { width: 158px; left: 28%; bottom: 3%; }
-  .hero-pod--d { width: 170px; right: 13%; bottom: 0; }
-  .hero-pod--e { display: flex; width: 132px; }
+  .hero-pod--a { width: 145px; left: 3%;  top: 22%; }
+  .hero-pod--b { width: 235px; right: 2%; top: 0; }
+  .hero-pod--c { width: 150px; left: 35%; bottom: 0; top: auto; }
+  .hero-pod--d { width: 120px; right: 5%; bottom: 2%; }
+  .hero-pod--e { display: flex; width: 132px; left: 34%; top: 0; }
 
   /* Categorías: una fila en desktop */
   .cats-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
