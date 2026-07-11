@@ -773,10 +773,11 @@ p  { line-height: 1.7; }
 }
 .bfx-product {
   position: absolute;
-  top: 46%; left: 50%;
+  top: 48%; left: 50%;
   transform: translate(-50%, -50%);
   z-index: 3;
-  width: clamp(150px, 52%, 210px);
+  width: clamp(200px, 82%, 340px);
+  max-height: 92%;
   object-fit: contain;
   filter: drop-shadow(0 24px 48px rgba(32,73,184,.55));
   animation: bfxProductFloat 5.5s ease-in-out infinite;

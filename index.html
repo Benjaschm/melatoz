@@ -288,11 +288,15 @@
         <h2 class="bfx-heading">Comprar en USA,<br>sin salir de Chile.</h2>
         <p class="bfx-sub">Traemos lo que acá no se encuentra, y lo coordinamos todo por una conversación de WhatsApp.</p>
 
+        <!-- Slot de imagen: guarda assets/images/why-imported.png y aparece sola.
+             Si el archivo no existe, este bloque se oculta automáticamente. -->
         <div class="why-visual" aria-hidden="true">
           <div class="bfx-glow"></div>
-          <img src="assets/images/flotadora.png"        class="bfx-product"            alt="">
-          <img src="assets/images/gummies_flotando.png" class="bfx-gummy bfx-gummy--a" alt="">
-          <img src="assets/images/gummies_flotando.png" class="bfx-gummy bfx-gummy--b" alt="">
+          <img src="assets/images/why-imported.png"
+               class="bfx-product"
+               alt=""
+               loading="lazy" decoding="async"
+               onerror="this.closest('.why-visual').style.display='none'">
         </div>
       </div>
 
