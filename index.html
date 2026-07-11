@@ -94,6 +94,7 @@
       <a href="#categorias" class="mobile-nav-link">Categorías</a>
       <a href="#productos" class="mobile-nav-link">Productos</a>
       <a href="#productos" class="mobile-nav-link" data-goto-filter="ofertas">Ofertas</a>
+      <a href="#a-pedido" class="mobile-nav-link">Compras a pedido</a>
       <a href="#como-comprar" class="mobile-nav-link">Cómo comprar</a>
       <a href="#faq" class="mobile-nav-link">Preguntas frecuentes</a>
       <a href="#contacto" class="mobile-nav-link">Contacto</a>
@@ -146,20 +147,56 @@
       </div>
 
       <div class="hero-visual reveal reveal-delay">
-        <div class="hero-product-stack">
-          <img src="assets/images/natrol-kids-1mg-90.png"
-               alt="Melatonina Natrol Kids 1mg 90 gomitas"
-               class="hero-img-kids"
-               width="476" height="524"
-               loading="lazy" decoding="async"
-               onerror="this.style.display='none'" />
+        <!-- Vitrina flotante: constelación de productos importados.
+             Para agregar más productos al hero, guarda un PNG con fondo
+             transparente como assets/images/hero-product-4.png (y -5):
+             aparecen solos. Si el archivo no existe, el slot se oculta. -->
+        <div class="hero-showcase">
           <div class="hero-image-glow" aria-hidden="true"></div>
-          <img src="assets/images/flotadora.png"
-               alt="Producto importado destacado — Melatonina Natrol 10mg"
-               class="hero-img"
-               width="476" height="524"
-               loading="eager" fetchpriority="high" decoding="async"
-               onerror="this.style.display='none';this.parentElement.classList.add('no-img')" />
+
+          <figure class="hero-pod hero-pod--a">
+            <img src="assets/images/QUENCHER.png"
+                 alt="Stanley Quencher importado de Estados Unidos"
+                 width="137" height="300"
+                 loading="eager" fetchpriority="high" decoding="async"
+                 onerror="this.parentElement.style.display='none'" />
+            <figcaption class="hero-pod-tag">Lifestyle</figcaption>
+          </figure>
+
+          <figure class="hero-pod hero-pod--b">
+            <img src="assets/images/flotadora.png"
+                 alt="Melatonina Natrol importada de Estados Unidos"
+                 width="476" height="524"
+                 loading="eager" decoding="async"
+                 onerror="this.parentElement.style.display='none'" />
+            <figcaption class="hero-pod-tag">Descanso</figcaption>
+          </figure>
+
+          <figure class="hero-pod hero-pod--c">
+            <img src="assets/images/natrol-kids-1mg-90.png"
+                 alt="Melatonina Natrol Kids importada de Estados Unidos"
+                 width="476" height="524"
+                 loading="lazy" decoding="async"
+                 onerror="this.parentElement.style.display='none'" />
+            <figcaption class="hero-pod-tag">Kids</figcaption>
+          </figure>
+
+          <figure class="hero-pod hero-pod--d">
+            <img src="assets/images/hero-product-4.png"
+                 alt="Producto importado de Estados Unidos"
+                 loading="lazy" decoding="async"
+                 onerror="this.parentElement.style.display='none'" />
+            <figcaption class="hero-pod-tag">Beauty</figcaption>
+          </figure>
+
+          <figure class="hero-pod hero-pod--e">
+            <img src="assets/images/hero-product-5.png"
+                 alt="Producto importado de Estados Unidos"
+                 loading="lazy" decoding="async"
+                 onerror="this.parentElement.style.display='none'" />
+            <figcaption class="hero-pod-tag">Snacks</figcaption>
+          </figure>
+
           <span class="hero-origin-chip" aria-hidden="true">📦 Importado de USA</span>
         </div>
       </div>
@@ -244,89 +281,68 @@
       <span class="bfx-blob bfx-blob--c"></span>
     </div>
 
-    <div class="container bfx-wrap">
+    <div class="container">
 
-      <!-- Escenario visual: frasco + elementos flotantes -->
-      <div class="bfx-stage">
-        <div class="bfx-glow" aria-hidden="true"></div>
-        <img src="assets/images/flotadora.png"         class="bfx-product"            alt="Producto importado original de Estados Unidos">
-        <img src="assets/images/gummies_flotando.png"  class="bfx-gummy bfx-gummy--a" alt="" aria-hidden="true">
-        <img src="assets/images/gummies_flotando.png"  class="bfx-gummy bfx-gummy--b" alt="" aria-hidden="true">
-        <img src="assets/images/gummies_flotando.png"  class="bfx-gummy bfx-gummy--c" alt="" aria-hidden="true">
+      <header class="bfx-header reveal">
+        <h2 class="bfx-heading">Comprar en USA,<br>sin salir de Chile.</h2>
+        <p class="bfx-sub">Seis razones para pedir tu próximo producto con nosotros.</p>
+      </header>
+
+      <!-- Bento editorial: tiles con jerarquía y tratamientos distintos -->
+      <div class="bnt-grid">
+
+        <!-- Tile principal: tipográfico -->
+        <article class="bnt-tile bnt-lead reveal">
+          <span class="bnt-kicker">Originales</span>
+          <h3 class="bnt-lead-title">100% originales,<br>comprados en USA.</h3>
+          <p class="bnt-lead-sub">Directo de tiendas y marcas oficiales de Estados Unidos. Sin imitaciones, sin réplicas, sin historias.</p>
+        </article>
+
+        <!-- Tile visual: producto flotante (alto, columna derecha) -->
+        <article class="bnt-tile bnt-visual reveal" aria-label="Producto importado original">
+          <div class="bfx-glow" aria-hidden="true"></div>
+          <img src="assets/images/flotadora.png"        class="bfx-product"            alt="Producto importado original de Estados Unidos">
+          <img src="assets/images/gummies_flotando.png" class="bfx-gummy bfx-gummy--a" alt="" aria-hidden="true">
+          <img src="assets/images/gummies_flotando.png" class="bfx-gummy bfx-gummy--b" alt="" aria-hidden="true">
+          <span class="bnt-visual-tag">Difíciles de encontrar en Chile</span>
+        </article>
+
+        <!-- Tile WhatsApp -->
+        <article class="bnt-tile bnt-wa reveal">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          <h3>Compra por WhatsApp</h3>
+          <p>Sin formularios ni cuentas. Atención directa, de persona a persona.</p>
+        </article>
+
+        <!-- Tile stock: usa el lenguaje visual real del catálogo -->
+        <article class="bnt-tile bnt-stock reveal">
+          <h3>Stock real y limitado</h3>
+          <p>Los estados que ves en el catálogo son reales:</p>
+          <div class="bnt-stock-chips" aria-hidden="true">
+            <span class="stock-badge stock-ok bnt-chip-demo">✓ Disponible</span>
+            <span class="stock-badge stock-low bnt-chip-demo">⚡ Quedan 3</span>
+            <span class="stock-badge stock-no bnt-chip-demo">✕ Sin stock</span>
+          </div>
+        </article>
+
+        <!-- Tile a pedido: puente a la nueva sección -->
+        <a class="bnt-tile bnt-pedido reveal" href="#a-pedido">
+          <span class="bnt-kicker bnt-kicker--red">A pedido</span>
+          <h3>¿No está en el catálogo?<br>Te lo traemos.</h3>
+          <p>Encargos directos desde Estados Unidos: cotizamos precio y fecha antes de que confirmes.</p>
+          <span class="bnt-pedido-link">Ver cómo funciona
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </span>
+        </a>
+
+        <!-- Tile novedades -->
+        <article class="bnt-tile bnt-news reveal">
+          <span class="bnt-news-icon" aria-hidden="true">🇺🇸</span>
+          <h3>Novedades cada mes</h3>
+          <p>Cada importación trae productos nuevos. Síguenos para no perderte los drops.</p>
+        </article>
+
       </div>
-
-      <!-- Contenido: título + badges -->
-      <div class="bfx-content">
-        <header class="bfx-header reveal">
-          <h2 class="bfx-heading">Comprar en USA,<br>sin salir de Chile.</h2>
-          <p class="bfx-sub">Productos originales. Compra por WhatsApp. Atención directa.</p>
-        </header>
-
-        <ul class="bfx-list" aria-label="Beneficios Melatoz">
-
-          <li class="bfx-badge reveal" style="transition-delay:.04s">
-            <span class="bfx-badge-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-            </span>
-            <div class="bfx-badge-body">
-              <strong>100% originales</strong>
-              <span>Traídos directo desde Estados Unidos.</span>
-            </div>
-          </li>
-
-          <li class="bfx-badge reveal" style="transition-delay:.11s">
-            <span class="bfx-badge-icon bfx-badge-icon--green" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-            </span>
-            <div class="bfx-badge-body">
-              <strong>Compra por WhatsApp</strong>
-              <span>Coordina directo, sin formularios.</span>
-            </div>
-          </li>
-
-          <li class="bfx-badge reveal" style="transition-delay:.18s">
-            <span class="bfx-badge-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5 C9.5 7.5 14.5 7.5 14.5 9.5 C14.5 11 13 12 12 12.5"/><circle cx="12" cy="15.5" r=".5" fill="currentColor"/></svg>
-            </span>
-            <div class="bfx-badge-body">
-              <strong>Difíciles de encontrar</strong>
-              <span>Productos que no llegan a Chile.</span>
-            </div>
-          </li>
-
-          <li class="bfx-badge reveal" style="transition-delay:.25s">
-            <span class="bfx-badge-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-            <div class="bfx-badge-body">
-              <strong>Stock real y limitado</strong>
-              <span>Lo que ves disponible, está disponible.</span>
-            </div>
-          </li>
-
-          <li class="bfx-badge reveal" style="transition-delay:.32s">
-            <span class="bfx-badge-icon bfx-badge-icon--amber" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            </span>
-            <div class="bfx-badge-body">
-              <strong>Pedidos a pedido</strong>
-              <span>¿Buscas algo de USA? Lo cotizamos.</span>
-            </div>
-          </li>
-
-          <li class="bfx-badge reveal" style="transition-delay:.39s">
-            <span class="bfx-badge-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-            </span>
-            <div class="bfx-badge-body">
-              <strong>Atención directa</strong>
-              <span>Dudas resueltas antes de comprar.</span>
-            </div>
-          </li>
-
-        </ul>
-      </div>
-
     </div>
   </section>
 
@@ -356,6 +372,93 @@
       <div id="products-grid" class="products-grid" role="list" aria-label="Lista de productos">
         <!-- Renderizado dinámicamente por script.js -->
       </div>
+    </div>
+  </section>
+
+  <!-- ========================================
+       COMPRAS A PEDIDO
+  ======================================== -->
+  <section id="a-pedido" class="section pedido-section">
+    <div class="pedido-glow" aria-hidden="true"></div>
+    <div class="container pedido-wrap">
+
+      <div class="pedido-content reveal">
+        <span class="section-tag">Compras a pedido</span>
+        <h2 class="pedido-title">¿No está en el catálogo?<br><em>Te lo traemos de USA.</em></h2>
+        <p class="pedido-sub">
+          El catálogo muestra lo que ya está en Chile, listo para entrega.
+          Si buscas otra cosa, la encargamos: cotizamos antes y tú decides.
+        </p>
+
+        <ol class="pedido-steps">
+          <li>
+            <span class="pedido-step-num">1</span>
+            <div>
+              <strong>Nos mandas el producto</strong>
+              <span>Nombre, foto o link de lo que buscas.</span>
+            </div>
+          </li>
+          <li>
+            <span class="pedido-step-num">2</span>
+            <div>
+              <strong>Cotizamos por ti</strong>
+              <span>Disponibilidad, precio final y tiempo estimado.</span>
+            </div>
+          </li>
+          <li>
+            <span class="pedido-step-num">3</span>
+            <div>
+              <strong>Tú confirmas</strong>
+              <span>Sin compromiso: si el precio no te convence, no pasa nada.</span>
+            </div>
+          </li>
+          <li>
+            <span class="pedido-step-num">4</span>
+            <div>
+              <strong>Coordinamos pago y entrega</strong>
+              <span>Te avisamos cuando tu encargo llegue a Chile.</span>
+            </div>
+          </li>
+        </ol>
+
+        <a href="https://wa.me/56939060956?text=Hola!%20%F0%9F%91%8B%20Quiero%20encargar%20un%20producto%20desde%20Estados%20Unidos%3A%20"
+           target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-lg pedido-cta">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+          </svg>
+          Encargar por WhatsApp
+        </a>
+      </div>
+
+      <!-- Mockup de conversación: comunica el mecanismo de un vistazo -->
+      <div class="pedido-chat reveal reveal-delay" aria-hidden="true">
+        <div class="pedido-chat-header">
+          <span class="pedido-chat-avatar">★</span>
+          <div class="pedido-chat-id">
+            <strong>Melatoz</strong>
+            <span>en línea</span>
+          </div>
+        </div>
+        <div class="pedido-chat-body">
+          <div class="chat-bubble chat-bubble--user">
+            Hola! ¿Pueden traer un perfume que no encuentro en Chile? 👀
+            <span class="chat-time">21:04</span>
+          </div>
+          <div class="chat-bubble chat-bubble--store">
+            ¡Sí! Mándanos el nombre o link y te cotizamos precio y fecha 🇺🇸
+            <span class="chat-time">21:05</span>
+          </div>
+          <div class="chat-bubble chat-bubble--user">
+            Perfecto, ahí va 🙌
+            <span class="chat-time">21:05</span>
+          </div>
+          <div class="chat-bubble chat-bubble--store">
+            Listo ✅ Llega en la próxima importación. Te avisamos apenas esté en Chile.
+            <span class="chat-time">21:12</span>
+          </div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -525,8 +628,8 @@
     <div class="container">
       <div class="section-header reveal">
         <span class="section-tag">Contacto</span>
-        <h2 class="section-title">¿Buscas algo de Estados Unidos?</h2>
-        <p class="section-subtitle">Escríbenos y revisamos disponibilidad, precio y tiempo de llegada. Respondemos directo por WhatsApp.</p>
+        <h2 class="section-title">¿Tienes dudas? Escríbenos</h2>
+        <p class="section-subtitle">Respondemos directo por WhatsApp. Sin formularios, sin esperas.</p>
       </div>
 
       <div class="contact-cta-wrap reveal">
@@ -578,6 +681,7 @@
           <h4>Navegación</h4>
           <a href="#categorias">Categorías</a>
           <a href="#productos">Productos</a>
+          <a href="#a-pedido">Compras a pedido</a>
           <a href="#como-comprar">Cómo comprar</a>
           <a href="#faq">Preguntas frecuentes</a>
           <a href="#contacto">Contacto</a>
